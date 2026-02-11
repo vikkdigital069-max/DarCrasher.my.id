@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarCrasher</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#0f0f0f;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+}
+
+/* LOGIN */
+.box{
+background:#1a1a1a;
+padding:30px;
+border-radius:15px;
+width:330px;
+text-align:center;
+box-shadow:0 0 30px rgba(0,0,0,0.9);
+}
+
+.logo{
+width:85px;
+border-radius:50%;
+margin-bottom:15px;
+}
+
+.input-group{
+position:relative;
+margin:12px 0;
+}
+
+.input-group img{
+position:absolute;
+left:12px;
+top:50%;
+transform:translateY(-50%);
+width:18px;
+height:18px;
+opacity:0.8;
+}
+
+.input-group input{
+width:100%;
+padding:12px 12px 12px 42px;
+border:none;
+border-radius:8px;
+background:#2a2a2a;
+color:white;
+outline:none;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:12px;
+border:none;
+border-radius:8px;
+background:#333;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#555;
+}
+
+/* LOADING */
+.loading-box{
+display:none;
+width:330px;
+height:200px;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 0 30px black;
+}
+
+.loading-box video{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* DASHBOARD */
+.dashboard{
+display:none;
+flex-direction:column;
+align-items:center;
+width:100%;
+height:100vh;
+background:#111;
+padding-top:25px;
+}
+
+.top-user{
+background:#1a1a1a;
+padding:15px;
+border-radius:15px;
+width:90%;
+max-width:400px;
+text-align:center;
+box-shadow:0 0 20px black;
+margin-bottom:15px;
+}
+
+.role{
+font-size:14px;
+color:#aaa;
+margin-top:5px;
+}
+
+.video-box{
+width:90%;
+max-width:400px;
+height:200px;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 0 25px black;
+margin-bottom:15px;
+}
+
+.video-box video{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.control-panel{
+background:#1a1a1a;
+padding:20px;
+border-radius:15px;
+width:90%;
+max-width:400px;
+text-align:center;
+box-shadow:0 0 25px black;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+<img src="dar.jpg" class="logo">
+<h2>Login Panel</h2>
+
+<div class="input-group">
+<img src="j1.jpg">
+<input type="text" id="username" placeholder="Username">
+</div>
+
+<div class="input-group">
+<img src="j2.jpg">
+<input type="password" id="password" placeholder="Password">
+</div>
+
+<button onclick="login()">Login</button>
+</div>
+
+<!-- LOADING -->
+<div class="loading-box" id="loadingBox">
+<video src="secreen.mp4" autoplay muted></video>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+
+<div class="top-user">
+<h3 id="displayUser"></h3>
+<div class="role" id="displayRole"></div>
+</div>
+
+<div class="video-box">
+<video src="secreen.mp4" autoplay muted loop></video>
+</div>
+
+<div class="control-accoud">
+<h3>Control Panel</h3>
+<button onclick="createAccount()">Create Account</button>
+<button onclick="SenBug()">Open Telegram</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+
+/* LOAD USERS */
+let users = JSON.parse(localStorage.getItem("users"));
+
+if(!users){
+users = [
+{username:"Vikk", password:"201312", role:"Owner"}
+];
+localStorage.setItem("users", JSON.stringify(users));
+}
+
+let currentUser = null;
+
+function login(){
+let u = document.getElementById("username").value;
+let p = document.getElementById("password").value;
+
+let found = users.find(x => x.username === u && x.password === p);
+
+if(found){
+currentUser = found;
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("loadingBox").style.display="block";
+
+setTimeout(()=>{
+document.getElementById("loadingBox").style.display="none";
+document.getElementById("dashboard").style.display="flex";
+document.getElementById("displayUser").innerText = found.username;
+document.getElementById("displayRole").innerText = found.role;
+},2500);
+
+}else{
+alert("Username atau Password salah!");
+}
+}
+
+function createAccount(){
+
+if(currentUser.role !== "Owner"){
+alert("Hanya Owner yang bisa membuat akun!");
+return;
+}
+
+let newUser = prompt("Masukkan username baru:");
+let newPass = prompt("Masukkan password baru:");
+let role = prompt("Role? (Owner / Reseller / User)");
+
+if(!newUser || !newPass || !role){
+alert("Isi semua data!");
+return;
+}
+
+users.push({username:newUser,password:newPass,role:role});
+localStorage.setItem("users", JSON.stringify(users));
+
+alert("Akun berhasil dibuat!");
+}
+
+function openTelegram(){
+window.open("https://t.me/+hBAl9L0i2OU0Nzll","_blank");
+}
+
+function logout(){
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
